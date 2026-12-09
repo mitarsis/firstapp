@@ -32,7 +32,9 @@ object SoundEngine {
     private var flipTrack: AudioTrack? = null
     private var pool: SoundPool? = null
     private var drawId = 0
-    private val clinkTracks = arrayOfNulls<AudioTrack>(4)
+    // три дорожки на угол: новая чаша не обрывает звучащую
+    private val clinkTracks = Array(4) { arrayOfNulls<AudioTrack>(3) }
+    private val clinkCursor = IntArray(4)
     private val pcmCache = HashMap<Int, ShortArray>()
     private val melodyStep = IntArray(3)
     private var lastClinkAt = 0L
@@ -131,7 +133,8 @@ object SoundEngine {
         // поэтому нота может быть любой — без банка из 12 записей
         val capacity = (RATE * 2.2).toInt()
         for (sector in 0 until 4) {
-            clinkTracks[sector] = runCatching {
+            for (slot in 0 until 3) {
+            clinkTracks[sector][slot] = runCatching {
                 AudioTrack.Builder()
                     .setAudioAttributes(
                         AudioAttributes.Builder()
@@ -150,6 +153,7 @@ object SoundEngine {
                     .setTransferMode(AudioTrack.MODE_STATIC)
                     .build()
             }.getOrNull()
+            }
         }
     }
 
@@ -234,7 +238,9 @@ object SoundEngine {
         lastClinkAt = now
         val safeSector = Math.floorMod(sector, 4)
         val voice = Math.floorMod(index, 3)
-        val track = clinkTracks[safeSector] ?: return false
+        val slot = clinkCursor[safeSector]
+        clinkCursor[safeSector] = (slot + 1) % 3
+        val track = clinkTracks[safeSector][slot] ?: return false
 
         // мелодия: каждый следующий удар этого голоса идёт на ступень выше по ладу
         val step = melodyStep[voice]
@@ -363,7 +369,7 @@ object SoundEngine {
         stopRenderer()
         runCatching {
             listOf(chimeTrack, whooshTrack, clickTrack, layerTrack, flipTrack).forEach { it?.release() }
-            clinkTracks.forEach { runCatching { it?.release() } }
+            clinkTracks.forEach { row -> row.forEach { runCatching { it?.release() } } }
             pcmCache.clear()
             pool?.release()
             pool = null
