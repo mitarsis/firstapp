@@ -101,6 +101,7 @@ class MainActivity : ComponentActivity() {
                 androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
         SoundEngine.init(this)
+        SoundEngine.warmUp()
         setContent {
             TarotTheme {
                 var modeLayers by remember { mutableStateOf(3) }

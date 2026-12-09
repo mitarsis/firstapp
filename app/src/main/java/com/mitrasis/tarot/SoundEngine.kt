@@ -35,7 +35,10 @@ object SoundEngine {
     // три дорожки на угол: новая чаша не обрывает звучащую
     private val clinkTracks = Array(4) { arrayOfNulls<AudioTrack>(3) }
     private val clinkCursor = IntArray(4)
+    // все звуки считаются заранее в фоне: DSP не должен жить в кадре рисования
     private val pcmCache = HashMap<Int, ShortArray>()
+    private val worker = java.util.concurrent.Executors.newSingleThreadExecutor()
+    private val gen = java.util.concurrent.Executors.newSingleThreadExecutor()
     private val melodyStep = IntArray(3)
     private var lastClinkAt = 0L
 
@@ -157,6 +160,22 @@ object SoundEngine {
         }
     }
 
+    /** Заранее считает все чаши: 3 голоса × 7 ступеней. */
+    fun warmUp() {
+        if (!enabled) return
+        gen.execute {
+            for (voice in 0 until 3) {
+                for (step in 0 until 7) {
+                    val key = voice * 100 + step
+                    if (pcmCache.containsKey(key)) continue
+                    val register = doubleArrayOf(0.6, 0.8, 1.0)[voice]
+                    val freq = 220.0 * PENTA[step] * register
+                    pcmCache[key] = bell(freq, 0)
+                }
+            }
+        }
+    }
+
     fun isEnabled(): Boolean = enabled
 
     /** Прослушка: пять ударов подряд по возрастанию, с вибрацией на каждом. */
@@ -247,25 +266,24 @@ object SoundEngine {
         // держимся первой октавы лада: выше начинается резкость
         melodyStep[voice] = (step + 1) % 7
         // ниже и ближе: база 220, регистры в пределах терции–квинты
-        val register = doubleArrayOf(0.6, 0.8, 1.0)[voice]
-        val freq = 220.0 * PENTA[step] * register
-
         val key = (voice * 100) + step
-        if (pcmCache.size > 12) pcmCache.clear()
-        val samples = pcmCache.getOrPut(key) { bell(freq, safeSector) }
+        val samples = pcmCache[key] ?: return false
 
         val gain = (0.45f + 0.55f * (speed / 1600f).coerceIn(0f, 1f)) * volume.coerceIn(0f, 1f)
         haptic((5 + 9f * (speed / 1600f).coerceIn(0f, 1f)).toLong())
 
-        runCatching { if (track.playState == AudioTrack.PLAYSTATE_PLAYING) track.stop() }
-        runCatching { track.reloadStaticData() }
-        runCatching { track.write(samples, 0, samples.size) }
         val place = pan.coerceIn(-1f, 1f)
         val left = ((1f - place) * 0.5f + 0.15f).coerceIn(0f, 1f) * gain
         val right = ((1f + place) * 0.5f + 0.15f).coerceIn(0f, 1f) * gain
-        runCatching { track.setStereoVolume(left, right) }
-        val started = runCatching { track.play() }.isSuccess
-        return started
+        // запись и запуск — вне потока рисования
+        worker.execute {
+            runCatching { if (track.playState == AudioTrack.PLAYSTATE_PLAYING) track.stop() }
+            runCatching { track.reloadStaticData() }
+            runCatching { track.write(samples, 0, samples.size) }
+            runCatching { track.setStereoVolume(left, right) }
+            runCatching { track.play() }
+        }
+        return true
     }
 
     /**
