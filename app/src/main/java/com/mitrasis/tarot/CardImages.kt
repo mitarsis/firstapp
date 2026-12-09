@@ -331,7 +331,7 @@ fun CardStack(
                 val weight = 1f - index * 0.20f
                 val lensScale = if (cards.size > 1 && focusIndex < 0) 1f else 0.45f
                 val dx = (w - dstW) / 2f
-                val dy = (h - dstH) / 2f + (1f - layerAppear) * h * 0.02f
+                val dy = (h - dstH) / 2f
 
                 // мягкое свечение: тот же слой, чуть крупнее и прозрачнее
                 drawImage(

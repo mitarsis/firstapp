@@ -421,6 +421,13 @@ fun TarotApp(layers: Int = 3, onLayersChange: (Int) -> Unit = {}) {
             label = "rotX"
         )
 
+        // появление карты: короткий вход масштабом, без рывка по вертикали
+        val enterScale by androidx.compose.animation.core.animateFloatAsState(
+            targetValue = if (answer != null) 1f else 0.94f,
+            animationSpec = androidx.compose.animation.core.tween(280),
+            label = "enter"
+        )
+
         // вспышка в момент, когда карта проходит ребром к зрителю
         val flipGlow = (kotlin.math.sin(flip * Math.PI.toFloat() / 180f)).coerceIn(0f, 1f)
         if (flipGlow > 0.05f) {
@@ -451,8 +458,8 @@ fun TarotApp(layers: Int = 3, onLayersChange: (Int) -> Unit = {}) {
                     rotationX = smoothX
                     cameraDistance = 24f * density
                     val zoom = if (focusLayer >= 0) 1.03f else 1f
-                    scaleX = zoom * breathScale
-                    scaleY = zoom * breathScale
+                    scaleX = zoom * breathScale * enterScale
+                    scaleY = zoom * breathScale * enterScale
                 }
                 .pointerInput(answer, ready, busy, question) {
                     detectTapGestures(
@@ -619,12 +626,6 @@ fun TarotApp(layers: Int = 3, onLayersChange: (Int) -> Unit = {}) {
                 modifier = Modifier.clickable { soundOn = SoundEngine.flip(context) }
             )
             Text(
-                text = "демо",
-                style = TextStyle(fontSize = 10.sp, letterSpacing = 1.sp),
-                color = ASH.copy(alpha = 0.55f),
-                modifier = Modifier.clickable { SoundEngine.demo() }
-            )
-            Text(
                 text = "домен",
                 style = TextStyle(fontSize = 10.sp, letterSpacing = 1.sp),
                 color = if (layers == 2) Color(0xFFEDE4D2) else ASH.copy(alpha = 0.4f),
@@ -741,8 +742,8 @@ private fun AnswerLabels(answer: CardAnswer?, focusLayer: Int, shift: Float = 0f
                 val inner = current.shared.take(2).joinToString(", ")
                 "поле — $field; в нём — $inner"
             }
-            current.agreement >= 0.125f -> "карты говорят об одном"
-            current.agreement >= 0.065f -> "карты близки по смыслу"
+            current.agreement >= 0.17f -> "карты говорят об одном"
+            current.agreement >= 0.10f -> "карты близки по смыслу"
             else -> "карты расходятся"
         }
         Text(
