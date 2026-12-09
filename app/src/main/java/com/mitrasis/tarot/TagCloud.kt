@@ -87,6 +87,34 @@ fun TagCloud(
         bmp.asImageBitmap()
     }
 
+    // спрайты слов: каждая надпись растеризуется один раз,
+    // в кадре только drawImage — без работы со шрифтом
+    val wordSprites = remember(tags, outer, scores) {
+        val base = 64f
+        fun make(text: String, heavier: Boolean): androidx.compose.ui.graphics.ImageBitmap {
+            val pt = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+            pt.typeface = android.graphics.Typeface.create(
+                if (heavier) "sans-serif-medium" else "sans-serif-light",
+                android.graphics.Typeface.NORMAL
+            )
+            pt.textSize = base
+            pt.color = android.graphics.Color.WHITE
+            val metrics = pt.fontMetrics
+            val w = pt.measureText(text).toInt().coerceAtLeast(1)
+            val h = (metrics.descent - metrics.ascent).toInt().coerceAtLeast(1)
+            val bmp = android.graphics.Bitmap.createBitmap(w + 8, h + 8, android.graphics.Bitmap.Config.ARGB_8888)
+            android.graphics.Canvas(bmp).drawText(text, 4f, 4f - metrics.ascent, pt)
+            bmp.asImageBitmap()
+        }
+        val map = HashMap<String, androidx.compose.ui.graphics.ImageBitmap>()
+        tags.forEachIndexed { index, word ->
+            val weight = scores.getOrNull(index)
+            map[word] = make(word, weight != null && weight >= 0.5f)
+        }
+        outer.forEach { word -> map[word] = make(word, false) }
+        map
+    }
+
     // ширины слов измеряются один раз
     val widthRatios = remember(tags, outer) {
         val pt = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
@@ -346,9 +374,23 @@ fun TagCloud(
                         android.graphics.Color.green(argb),
                         android.graphics.Color.blue(argb)
                     )
-                    drawContext.canvas.nativeCanvas.drawText(
-                        word, cx + p.first * outerRadius, cy + p.second * outerRadius, outerPaint
-                    )
+                    val outerSprite = wordSprites[word]
+                    if (outerSprite != null) {
+                        val scale = outerPaint.textSize / 64f
+                        val ow = (outerSprite.width * scale).toInt().coerceAtLeast(1)
+                        val oh = (outerSprite.height * scale).toInt().coerceAtLeast(1)
+                        val ox = cx + p.first * outerRadius
+                        val oy = cy + p.second * outerRadius
+                        drawImage(
+                            image = outerSprite,
+                            srcOffset = IntOffset.Zero,
+                            srcSize = IntSize(outerSprite.width, outerSprite.height),
+                            dstOffset = IntOffset((ox - ow / 2f).toInt(), (oy - oh / 2f).toInt()),
+                            dstSize = IntSize(ow, oh),
+                            alpha = (alpha / 255f).coerceIn(0f, 1f),
+                            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(outerTint, BlendMode.SrcIn)
+                        )
+                    }
                     // касание внешнего кольца: тише и на ступень ниже
                     val oKey = "o:$word"
                     val oPrev = lastZ[oKey]
@@ -527,7 +569,21 @@ fun TagCloud(
                     )
                 }
                 lastXY[tag] = x to y
-                drawContext.canvas.nativeCanvas.drawText(tag, x, y, paint)
+                val sprite = wordSprites[tag]
+                if (sprite != null) {
+                    val scale = paint.textSize / 64f
+                    val sw = (sprite.width * scale).toInt().coerceAtLeast(1)
+                    val sh = (sprite.height * scale).toInt().coerceAtLeast(1)
+                    drawImage(
+                        image = sprite,
+                        srcOffset = IntOffset.Zero,
+                        srcSize = IntSize(sprite.width, sprite.height),
+                        dstOffset = IntOffset((x - sw / 2f).toInt(), (y - sh / 2f).toInt()),
+                        dstSize = IntSize(sw, sh),
+                        alpha = (alpha / 255f).coerceIn(0f, 1f),
+                        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(tint, BlendMode.SrcIn)
+                    )
+                }
             }
             } catch (t: Throwable) {
                 // рисование не должно ронять ответ
