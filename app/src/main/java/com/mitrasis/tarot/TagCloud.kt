@@ -91,7 +91,7 @@ fun TagCloud(
     // в кадре только drawImage — без работы со шрифтом
     val wordSprites = remember(tags, outer, scores) {
         val base = 64f
-        fun make(text: String, heavier: Boolean): androidx.compose.ui.graphics.ImageBitmap {
+        val make: (String, Boolean) -> androidx.compose.ui.graphics.ImageBitmap = { text, heavier ->
             val pt = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
             pt.typeface = android.graphics.Typeface.create(
                 if (heavier) "sans-serif-medium" else "sans-serif-light",
@@ -104,7 +104,7 @@ fun TagCloud(
             val h = (metrics.descent - metrics.ascent).toInt().coerceAtLeast(1)
             val bmp = android.graphics.Bitmap.createBitmap(w + 8, h + 8, android.graphics.Bitmap.Config.ARGB_8888)
             android.graphics.Canvas(bmp).drawText(text, 4f, 4f - metrics.ascent, pt)
-            return bmp.asImageBitmap()
+            bmp.asImageBitmap()
         }
         val map = HashMap<String, androidx.compose.ui.graphics.ImageBitmap>()
         tags.forEachIndexed { index, word ->
