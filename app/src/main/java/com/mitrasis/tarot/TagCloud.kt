@@ -104,7 +104,7 @@ fun TagCloud(
             val h = (metrics.descent - metrics.ascent).toInt().coerceAtLeast(1)
             val bmp = android.graphics.Bitmap.createBitmap(w + 8, h + 8, android.graphics.Bitmap.Config.ARGB_8888)
             android.graphics.Canvas(bmp).drawText(text, 4f, 4f - metrics.ascent, pt)
-            bmp.asImageBitmap()
+            return bmp.asImageBitmap()
         }
         val map = HashMap<String, androidx.compose.ui.graphics.ImageBitmap>()
         tags.forEachIndexed { index, word ->
