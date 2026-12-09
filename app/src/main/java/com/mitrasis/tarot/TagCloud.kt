@@ -574,15 +574,22 @@ fun TagCloud(
                 lastXY[tag] = x to y
                 val sprite = wordSprites[tag]
                 if (sprite != null) {
-                    val scale = paint.textSize / 64f
-                    val sw = (sprite.width * scale).toInt().coerceAtLeast(1)
-                    val sh = (sprite.height * scale).toInt().coerceAtLeast(1)
+                    var scale = paint.textSize / 64f
+                    var sw = sprite.width * scale
+                    val maxW = size.width * 0.92f
+                    // длинное слово ужимаем, чтобы не вылезало за экран
+                    if (sw > maxW) {
+                        scale *= maxW / sw
+                        sw = maxW
+                    }
+                    val sh = sprite.height * scale
+                    val left = (x - sw / 2f).coerceIn(4f, size.width - sw - 4f)
                     drawImage(
                         image = sprite,
                         srcOffset = IntOffset.Zero,
                         srcSize = IntSize(sprite.width, sprite.height),
-                        dstOffset = IntOffset((x - sw / 2f).toInt(), (y - sh / 2f).toInt()),
-                        dstSize = IntSize(sw, sh),
+                        dstOffset = IntOffset(left.toInt(), (y - sh / 2f).toInt()),
+                        dstSize = IntSize(sw.toInt().coerceAtLeast(1), sh.toInt().coerceAtLeast(1)),
                         alpha = (alpha / 255f).coerceIn(0f, 1f),
                         colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(tint, BlendMode.SrcIn)
                     )
