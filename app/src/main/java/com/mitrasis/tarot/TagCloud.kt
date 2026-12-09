@@ -123,13 +123,20 @@ fun TagCloud(
         (tags + outer).associateWith { pt.measureText(it) / 100f }
     }
 
+    // фаза вращения: пишется в кадровом цикле, читается только при рисовании,
+    // поэтому кадр не пересобирает композицию
+    val spinState = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+
     // Инерция считается по кадрам: скорость гасится множителем, пока не упадёт до нуля
     LaunchedEffect(Unit) {
         var last = 0L
+        var startNanos = 0L
         while (true) {
             withFrameNanos { now ->
+                if (startNanos == 0L) startNanos = now
                 val dt = if (last == 0L) 0f else ((now - last) / 1_000_000_000f).coerceAtMost(0.05f)
                 last = now
+                spinState.floatValue = (((now - startNanos) / 1_000_000_000f) * (360f / 38f)) % 360f
                 onMotion(velocity.getDistance())
                 if (!dragging && velocity != Offset.Zero) {
                     yaw += velocity.x * dt
@@ -142,12 +149,6 @@ fun TagCloud(
         }
     }
 
-    val spin by rememberInfiniteTransition(label = "cloud").animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(38000, easing = LinearEasing), RepeatMode.Restart),
-        label = "spin"
-    )
 
     Box(modifier.pointerInput(Unit) {
         detectDragGestures(
