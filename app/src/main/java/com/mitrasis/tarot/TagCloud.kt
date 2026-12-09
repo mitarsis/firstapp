@@ -205,7 +205,7 @@ fun TagCloud(
                 ) to tag
             }
 
-            val yawRad = Math.toRadians((yaw + spin).toDouble())
+            val yawRad = Math.toRadians((yaw + spinState.floatValue).toDouble())
             val pitchRad = Math.toRadians(pitch.toDouble())
             val rotated = points.map { (p, tag) ->
                 val px = p.first.toDouble()
@@ -232,7 +232,7 @@ fun TagCloud(
                 Color(0xFF6D3BD8), Color(0xFF1FA3B8), Color(0xFFC8389B),
                 Color(0xFFE08A2B), Color(0xFF3F6FD8)
             )
-            val breathe = 0.75f + 0.25f * (0.5f + 0.5f * sin(spin * PI.toFloat() / 180f))
+            val breathe = 0.75f + 0.25f * (0.5f + 0.5f * sin(spinState.floatValue * PI.toFloat() / 180f))
 
             // Туманность кешируется в битмап: перерисовываем только при заметном повороте,
             // остальные кадры — просто вывод готовой картинки (это и убирает тормоза).
@@ -307,7 +307,7 @@ fun TagCloud(
             // видно, что Младший говорит внутри его поля
             if (outer.isNotEmpty()) {
                 val outerRadius = radius * 1.0f
-                val outerYawRad = Math.toRadians((-yaw * 0.45 - spin * 0.55).toDouble())
+                val outerYawRad = Math.toRadians((-yaw * 0.45 - spinState.floatValue * 0.55).toDouble())
                 val goldenOuter = PI * (1 + sqrt(5.0))
                 val outerPoints = outer.mapIndexed { index, word ->
                     val phi = acos(1 - 2 * (index + 0.5) / outer.size)
@@ -344,7 +344,7 @@ fun TagCloud(
                         drawLine(
                             color = Color(0xFFE8E0D2).copy(
                             alpha = (0.12f + 0.26f * depthAvg) *
-                                (0.75f + 0.25f * sin(spin * PI.toFloat() / 180f + depthAvg * 3f))
+                                (0.75f + 0.25f * sin(spinState.floatValue * PI.toFloat() / 180f + depthAvg * 3f))
                         ),
                             start = Offset(cx + pa.first * outerRadius, cy + pa.second * outerRadius),
                             end = Offset(cx + pb.first * outerRadius, cy + pb.second * outerRadius),
@@ -426,7 +426,7 @@ fun TagCloud(
                     drawLine(
                         color = Color(0xFFE8E0D2).copy(
                             alpha = (0.12f + 0.26f * depthAvg) *
-                                (0.75f + 0.25f * sin(spin * PI.toFloat() / 180f + depthAvg * 3f))
+                                (0.75f + 0.25f * sin(spinState.floatValue * PI.toFloat() / 180f + depthAvg * 3f))
                         ),
                         start = Offset(cx + pa.first * radius, cy + pa.second * radius),
                         end = Offset(cx + pb.first * radius, cy + pb.second * radius),

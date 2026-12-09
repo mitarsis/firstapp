@@ -28,8 +28,8 @@ android {
         applicationId = "com.mitrasis.tarot"
         minSdk = 24
         targetSdk = 35
-        versionCode = 228
-        versionName = "28.6"
+        versionCode = 229
+        versionName = "28.7"
     }
 
     signingConfigs {
