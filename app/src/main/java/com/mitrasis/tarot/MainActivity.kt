@@ -514,12 +514,7 @@ fun TarotApp(layers: Int = 3, onLayersChange: (Int) -> Unit = {}) {
             val shift = if (channelsAnimating && answer?.alternatives?.isNotEmpty() == true && focusLayer < 0)
                 rotatingChannels else 0f
             val shown = answer
-            androidx.compose.animation.Crossfade(
-                targetState = shown != null,
-                animationSpec = androidx.compose.animation.core.tween(320),
-                label = "screen"
-            ) { hasAnswer ->
-            if (!hasAnswer) {
+            if (shown == null) {
                 CardBack(
                     question = question,
                     onQuestion = { question = it },
@@ -528,25 +523,23 @@ fun TarotApp(layers: Int = 3, onLayersChange: (Int) -> Unit = {}) {
                     progress = progress
                 )
             } else {
-                val current = shown ?: return@Crossfade
-                val trio = listOf(current.card) + current.alternatives.map { it.first }
+                val trio = listOf(shown.card) + shown.alternatives.map { it.first }
                 androidx.compose.foundation.layout.Box(
                     modifier = Modifier.fillMaxSize().graphicsLayer { rotationY = 180f }
                 ) {
                 CardStack(
                     context = context,
                     cards = trio,
-                    probabilities = listOf(current.probability) + current.alternatives.map { it.second },
-                    reversed = current.lines.map { it.reversed },
+                    probabilities = listOf(shown.probability) + shown.alternatives.map { it.second },
+                    reversed = shown.lines.map { it.reversed },
                     focusIndex = focusLayer,
                     parallax = if (focusLayer >= 0) 0f to 0f else (tilt.first * 0.3f) to (tilt.second * 0.3f),
                     channelShift = shift,
-                    agreement = current.agreement,
+                    agreement = shown.agreement,
 
                     modifier = Modifier.fillMaxSize()
                 )
                 }
-            }
             }
 
             // сброс — поверх карты, иначе его перекрывает рисунок
