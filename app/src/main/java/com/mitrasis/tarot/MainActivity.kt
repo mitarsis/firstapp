@@ -397,7 +397,8 @@ fun TarotApp(layers: Int = 3, onLayersChange: (Int) -> Unit = {}) {
             .padding(horizontal = 24.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(Modifier.weight(0.5f))
+        // фиксированный отступ: карта не переезжает, когда появляется облако
+        Spacer(Modifier.height(24.dp))
 
         // Плавный наклон: значения сглаживаются, поэтому гироскоп не дёргает карту
         val tiltActive = focusLayer < 0
