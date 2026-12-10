@@ -528,19 +528,20 @@ fun TarotApp(layers: Int = 3, onLayersChange: (Int) -> Unit = {}) {
                     progress = progress
                 )
             } else {
-                val trio = listOf(shown.card) + shown.alternatives.map { it.first }
+                val current = shown ?: return@Crossfade
+                val trio = listOf(current.card) + current.alternatives.map { it.first }
                 androidx.compose.foundation.layout.Box(
                     modifier = Modifier.fillMaxSize().graphicsLayer { rotationY = 180f }
                 ) {
                 CardStack(
                     context = context,
                     cards = trio,
-                    probabilities = listOf(shown.probability) + shown.alternatives.map { it.second },
-                    reversed = shown.lines.map { it.reversed },
+                    probabilities = listOf(current.probability) + current.alternatives.map { it.second },
+                    reversed = current.lines.map { it.reversed },
                     focusIndex = focusLayer,
                     parallax = if (focusLayer >= 0) 0f to 0f else (tilt.first * 0.3f) to (tilt.second * 0.3f),
                     channelShift = shift,
-                    agreement = shown.agreement,
+                    agreement = current.agreement,
 
                     modifier = Modifier.fillMaxSize()
                 )
