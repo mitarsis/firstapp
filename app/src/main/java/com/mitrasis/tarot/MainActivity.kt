@@ -295,8 +295,8 @@ fun TarotApp(layers: Int = 3, onLayersChange: (Int) -> Unit = {}) {
         label = "channelRotation"
     )
     val flip by animateFloatAsState(
-        targetValue = if (answer != null) 180f else 0f,
-        animationSpec = androidx.compose.animation.core.tween(420),
+        targetValue = 0f,
+        animationSpec = androidx.compose.animation.core.tween(1),
         label = "flip"
     )
     var diag by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -525,7 +525,7 @@ fun TarotApp(layers: Int = 3, onLayersChange: (Int) -> Unit = {}) {
             } else {
                 val trio = listOf(shown.card) + shown.alternatives.map { it.first }
                 androidx.compose.foundation.layout.Box(
-                    modifier = Modifier.fillMaxSize().graphicsLayer { rotationY = 180f }
+                    modifier = Modifier.fillMaxSize()
                 ) {
                 CardStack(
                     context = context,
