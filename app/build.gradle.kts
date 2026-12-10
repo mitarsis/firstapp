@@ -28,7 +28,7 @@ android {
         applicationId = "com.mitrasis.tarot"
         minSdk = 24
         targetSdk = 35
-        versionCode = 238
+        versionCode = 239
         versionName = "29.8"
     }
 
