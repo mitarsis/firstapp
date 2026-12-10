@@ -266,8 +266,8 @@ fun CardStack(
             if (share <= 0.001f) {
                 when (index) {
                     0 -> 1f
-                    1 -> 0.55f
-                    else -> 0.38f
+                    1 -> 0.28f
+                    else -> 0.16f
                 }
             } else {
                 if (share >= 0.999f) 1f else (0.42f + 0.46f * share).coerceIn(0.35f, 0.88f)
