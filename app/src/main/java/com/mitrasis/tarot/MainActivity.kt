@@ -515,13 +515,21 @@ fun TarotApp(layers: Int = 3, onLayersChange: (Int) -> Unit = {}) {
                 rotatingChannels else 0f
             val shown = answer
             if (shown == null) {
-                CardBack(
-                    question = question,
-                    onQuestion = { question = it },
-                    ready = ready,
-                    downloading = downloading,
-                    progress = progress
-                )
+                androidx.compose.foundation.layout.Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CardBack(
+                        question = question,
+                        onQuestion = { question = it },
+                        ready = ready,
+                        downloading = downloading,
+                        progress = progress,
+                        modifier = Modifier
+                            .fillMaxWidth(0.78f)
+                            .aspectRatio(0.62f)
+                    )
+                }
             } else {
                 val trio = listOf(shown.card) + shown.alternatives.map { it.first }
                 androidx.compose.foundation.layout.Box(
@@ -787,7 +795,8 @@ private fun CardBack(
     onQuestion: (String) -> Unit,
     ready: Boolean,
     downloading: Boolean,
-    progress: Float
+    progress: Float,
+    modifier: Modifier = Modifier.fillMaxSize()
 ) {
     val flamePhase by androidx.compose.animation.core.rememberInfiniteTransition(label = "flame").animateFloat(
         initialValue = 0f,
@@ -798,7 +807,7 @@ private fun CardBack(
         label = "flamePhase"
     )
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = modifier) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawRoundRect(
                 brush = Brush.verticalGradient(listOf(Color(0xFF241B2C), Color(0xFF120E18))),
