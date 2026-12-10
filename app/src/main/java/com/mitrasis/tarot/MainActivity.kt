@@ -515,21 +515,13 @@ fun TarotApp(layers: Int = 3, onLayersChange: (Int) -> Unit = {}) {
                 rotatingChannels else 0f
             val shown = answer
             if (shown == null) {
-                androidx.compose.foundation.layout.Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CardBack(
-                        question = question,
-                        onQuestion = { question = it },
-                        ready = ready,
-                        downloading = downloading,
-                        progress = progress,
-                        modifier = Modifier
-                            .fillMaxWidth(0.78f)
-                            .aspectRatio(0.62f)
-                    )
-                }
+                CardBack(
+                    question = question,
+                    onQuestion = { question = it },
+                    ready = ready,
+                    downloading = downloading,
+                    progress = progress
+                )
             } else {
                 val trio = listOf(shown.card) + shown.alternatives.map { it.first }
                 androidx.compose.foundation.layout.Box(
