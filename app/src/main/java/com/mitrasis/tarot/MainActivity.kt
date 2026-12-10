@@ -430,25 +430,6 @@ fun TarotApp(layers: Int = 3, onLayersChange: (Int) -> Unit = {}) {
             label = "enter"
         )
 
-        // вспышка в момент, когда карта проходит ребром к зрителю
-        val flipGlow = (kotlin.math.sin(flip * Math.PI.toFloat() / 180f)).coerceIn(0f, 1f)
-        if (flipGlow > 0.05f) {
-            androidx.compose.foundation.Canvas(
-                modifier = Modifier
-                    .fillMaxWidth(0.78f)
-                    .aspectRatio(0.62f)
-            ) {
-                drawRect(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            Color(0xFFF2A93B).copy(alpha = 0.28f * flipGlow),
-                            Color.Transparent
-                        )
-                    )
-                )
-            }
-        }
-
         // Карта — и есть интерфейс
         Box(
             modifier = Modifier
