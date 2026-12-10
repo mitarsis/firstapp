@@ -514,7 +514,12 @@ fun TarotApp(layers: Int = 3, onLayersChange: (Int) -> Unit = {}) {
             val shift = if (channelsAnimating && answer?.alternatives?.isNotEmpty() == true && focusLayer < 0)
                 rotatingChannels else 0f
             val shown = answer
-            if (shown == null) {
+            androidx.compose.animation.Crossfade(
+                targetState = shown != null,
+                animationSpec = androidx.compose.animation.core.tween(320),
+                label = "screen"
+            ) { hasAnswer ->
+            if (!hasAnswer) {
                 CardBack(
                     question = question,
                     onQuestion = { question = it },
@@ -540,6 +545,7 @@ fun TarotApp(layers: Int = 3, onLayersChange: (Int) -> Unit = {}) {
                     modifier = Modifier.fillMaxSize()
                 )
                 }
+            }
             }
 
             // сброс — поверх карты, иначе его перекрывает рисунок
